@@ -14,7 +14,7 @@ use std::fs::{self, File};
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
-use zip::write::FileOptions;
+use zip::write::SimpleFileOptions;
 use zip::ZipWriter;
 
 /// Tool to compress folders inside a target directory into individual .zip files.
@@ -131,7 +131,7 @@ fn compress_folder(folder: &Path, zip_path: &Path) -> Result<()> {
         .context(format!("Failed to create zip file: {}", zip_path.display()))?;
 
     let mut zip = ZipWriter::new(file);
-    let options = FileOptions::default()
+    let options = SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated)
         .unix_permissions(0o755);
 
@@ -146,10 +146,9 @@ fn compress_folder(folder: &Path, zip_path: &Path) -> Result<()> {
 
         // Build the path inside the zip with the folder name as root
         let zip_internal_path = PathBuf::from(&folder_name).join(relative_path);
-        let zip_internal_str = zip_internal_path.to_string_lossy();
 
         if path.is_file() {
-            zip.start_file(zip_internal_str.as_ref(), options)?;
+            zip.start_file_from_path(&zip_internal_path, options)?;
 
             let f = File::open(path)
                 .with_context(|| format!("Failed to open file: {}", path.display()))?;
@@ -157,9 +156,7 @@ fn compress_folder(folder: &Path, zip_path: &Path) -> Result<()> {
             std::io::copy(&mut reader, &mut zip)
                 .with_context(|| format!("Failed to write file to zip: {}", path.display()))?;
         } else if path.is_dir() && path != folder {
-            // Add directory entry (trailing slash)
-            let dir_path = format!("{}/", zip_internal_str);
-            zip.add_directory(&dir_path, options)?;
+            zip.add_directory_from_path(&zip_internal_path, options)?;
         }
     }
 
@@ -183,7 +180,7 @@ mod tests {
     // Helper: collect all entry names from a zip archive
     fn entry_names(archive: &mut ZipArchive<File>) -> Vec<String> {
         (0..archive.len())
-            .map(|i| archive.by_index(i).unwrap().name().to_string())
+            .map(|i| archive.by_index(i).unwrap().name().unwrap().into_owned())
             .collect()
     }
 
@@ -217,6 +214,7 @@ mod tests {
         let mut entry = archive
             .by_name("myfolder/hello.txt")
             .expect("entry should exist");
+        assert_eq!(entry.compression(), zip::CompressionMethod::Deflated);
         let mut contents = String::new();
         entry.read_to_string(&mut contents).unwrap();
         assert_eq!(contents, "hello world\n");

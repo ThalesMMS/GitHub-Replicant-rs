@@ -21,7 +21,7 @@ indicatif = "0.17" # Progress bar rendering
 anyhow = "1.0"
 
 # Compression
-zip = "0.6"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs", "time"] }
 walkdir = "2.4"
 
 [dev-dependencies]
