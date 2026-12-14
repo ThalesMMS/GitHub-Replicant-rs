@@ -6,11 +6,11 @@ default-run = "github-backup-rs"
 
 [dependencies]
 # Async runtime, processes, and filesystem
-tokio = { version = "1", features = ["full"] }
+tokio = { version = "1.53.3", features = ["full"] }
 futures = "0.3"
 
 # HTTP calls and serialization
-reqwest = { version = "0.11", features = ["json"] }
+reqwest = { version = "0.12.28", features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }
 
 # Command-line interface (CLI) and visual feedback
@@ -18,7 +18,7 @@ clap = { version = "4.4", features = ["derive", "env"] }
 indicatif = "0.17" # Progress bar rendering
 
 # Error handling
-anyhow = "1.0"
+anyhow = "1.0.103"
 
 # Compression
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs", "time"] }
