@@ -41,7 +41,7 @@ output/
 
 ## Installation
 
-Ensure you have [Rust and Cargo](https://rustup.rs/) installed.
+Install [Rust 1.89 or later and Cargo](https://rustup.rs/) to build the project.
 
 ```bash
 git clone https://github.com/ThalesMMS/GitHub-Replicant-rs.git
